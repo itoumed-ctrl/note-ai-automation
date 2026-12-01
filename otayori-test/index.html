@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F7F6F3">
+<title>おたよりバトン</title>
+<style>
+:root{
+  --bg:#F7F6F3; --surface:#FFFFFF; --ink:#1C1B19; --sub:#6B6A64; --line:#E6E4DE; --fill:#F0EFEB;
+  --accent:#1A7A4C; --accent-d:#0F6B3E; --accent-l:#E8F3EC;
+  --partner:#3B5BA9; --partner-l:#EAEFF8;
+  --undec:#57554F;
+  --warn:#8A5A00; --warn-l:#FDF6E3; --warn-line:#EBD9A8;
+  --red:#B42318; --red-l:#FDEDEB; --red-line:#F3C3BD;
+  --r:14px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(28,27,25,.05),0 2px 8px rgba(28,27,25,.03);
+  --ring:0 0 0 3px rgba(26,122,76,.2);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink); background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(160px + env(safe-area-inset-bottom));
+}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:8px 16px 0}
+
+/* ヘッダー */
+header.top{
+  position:sticky;top:0;z-index:20;
+  background:rgba(247,246,243,.82);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));
+}
+header.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+header.top h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+header.top h1 small{font-weight:600;font-size:11px;color:var(--sub);background:var(--fill);border-radius:6px;padding:1px 6px;letter-spacing:.04em}
+.ibtn{
+  appearance:none;border:0;background:transparent;color:var(--sub);width:40px;height:40px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s;
+}
+.ibtn:hover{background:var(--fill);color:var(--ink)}
+.ibtn[aria-expanded="true"]{background:var(--accent-l);color:var(--accent-d)}
+.ibtn svg.i{transition:transform .35s ease}
+.ibtn[aria-expanded="true"] svg.i{transform:rotate(60deg)}
+
+/* ボタン */
+.btn{
+  appearance:none;border:1px solid transparent;border-radius:var(--r);min-height:52px;padding:12px 20px;font:inherit;font-weight:600;
+  font-size:16px;cursor:pointer;background:var(--accent);color:#fff;width:100%;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s,transform .1s,border-color .15s;
+}
+.btn:hover{background:var(--accent-d)}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{background:var(--fill);color:#9A9891;cursor:not-allowed;transform:none}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{background:var(--fill)}
+.btn.sec[disabled]{background:var(--surface);color:#9A9891}
+.btn.ghost{background:transparent;color:var(--accent-d);border-color:transparent;min-height:44px}
+.btn.ghost:hover{background:var(--accent-l)}
+.btn.ghost[disabled]{background:transparent}
+.btn.danger{background:var(--surface);color:var(--red);border-color:var(--red-line)}
+.btn.danger:hover{background:var(--red-l)}
+
+/* パネル */
+section.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:24px 0;box-shadow:var(--shadow);
+}
+section.panel h2{font-size:17px;line-height:1.4;margin:0 0 16px;font-weight:700;letter-spacing:.01em}
+
+/* アコーディオン（設定） */
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+.acc>.acc-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .32s}
+.acc.open{grid-template-rows:1fr}
+.acc.open>.acc-in{visibility:visible;transition-delay:0s}
+.acc-pad{padding-top:16px}
+.acc-pad section.panel{margin:0}
+
+/* フォーム */
+label.fld{display:block;margin:16px 0 0;font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.02em}
+label.fld.first{margin-top:0}
+input[type=text],input[type=password],input[type=date],input[type=number],input[type=time],select{
+  font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:var(--ring)}
+label.fld input,label.fld select{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:400;padding:10px 12px;min-height:46px}
+select{-webkit-appearance:none;appearance:none;padding-right:36px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6A64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+::placeholder{color:#8F8D86}
+.hint{font-size:12px;line-height:1.6;color:var(--sub);margin:6px 0 0;font-weight:400}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:var(--accent-l);border-radius:var(--r-sm);padding:12px;font-size:13px;line-height:1.6;color:#0B5A33;margin-bottom:20px}
+.privacy svg.i{margin-top:2px;width:18px;height:18px}
+
+/* 取り込み */
+.pickbox{margin:16px 0 24px}
+.pick{
+  display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;border-radius:var(--r);
+  background:var(--accent);color:#fff;font-size:18px;font-weight:700;letter-spacing:.02em;padding:16px 20px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,107,62,.3),0 6px 16px rgba(15,107,62,.16);transition:background .15s,transform .1s;
+}
+.pick:hover{background:var(--accent-d)}
+.pick:active{transform:scale(.99)}
+.pick svg.i{width:26px;height:26px;stroke-width:1.6}
+.pickhint{text-align:center;font-size:13px;color:var(--sub);margin:12px 0 0}
+#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pickbox:focus-within .pick{outline:2px solid var(--accent-d);outline-offset:3px}
+#previewBox{display:none;margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow)}
+#previewBox img{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:var(--r-sm);background:var(--fill)}
+#previewInfo{font-size:12px;color:var(--sub);margin:10px 4px 12px}
+.stack>*+*{margin-top:8px}
+#demoOnly{margin-top:8px}
+
+/* ステータス */
+#status{display:none;margin:16px 0;border-radius:var(--r);padding:16px;font-size:14px}
+#status.busy{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+#status.busy b{font-weight:600}
+#status.busy .sub{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
+#status.err{display:block;background:var(--red-l);border:1px solid var(--red-line);color:#7A1A12}
+#status.err .errrow{display:flex;gap:10px;align-items:flex-start}
+#status.err .errrow svg.i{margin-top:2px;width:18px;height:18px;color:var(--red)}
+.spin{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.acc,.acc>.acc-in{transition:none}}
+
+/* 結果 */
+.titlebar label{display:block;font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.02em}
+.titlebar input{
+  display:block;margin-top:4px;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:.01em;
+  border:1px solid transparent;border-radius:var(--r-sm);background:transparent;padding:6px 8px;margin-left:-8px;width:calc(100% + 16px);
+}
+.titlebar input:hover{background:var(--fill)}
+.titlebar input:focus{background:var(--surface)}
+#cards{margin-top:16px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;
+}
+.card.low{border-color:var(--warn-line);background:#FFFDF6}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.kind{
+  appearance:none;border:0;background:var(--fill);color:var(--sub);border-radius:6px;padding:2px 8px;min-height:24px;
+  font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;
+}
+.kind:hover{color:var(--ink)}
+.del{appearance:none;border:0;background:transparent;color:#8B8A83;width:36px;height:36px;margin:-6px -8px -6px 0;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.del:hover{background:var(--red-l);color:var(--red)}
+.del svg.i{width:18px;height:18px}
+.card input.f{width:100%;font-size:16px;padding:9px 12px;min-height:44px}
+.card input.f-title{font-size:17px;font-weight:600;line-height:1.5}
+.due-big{display:flex;align-items:baseline;gap:8px;margin:12px 0 0}
+.due-big .due-l{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.04em}
+.due-big .due-v{font-size:24px;line-height:1.3;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.due-big .due-v em{font-style:normal;font-size:16px;font-weight:600;color:var(--sub);margin-left:2px}
+.due-big .due-none{font-size:16px;font-weight:500;color:var(--sub)}
+.due-big .amt{margin-left:auto;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.fields{display:grid;grid-template-columns:1fr 112px;gap:8px;margin-top:12px}
+.fields label{display:block;font-size:12px;font-weight:600;color:var(--sub)}
+.fields label input.f{margin-top:4px;font-weight:400}
+.fields .yen{position:relative}
+.fields .yen input.f{padding-right:30px;text-align:right}
+.fields .yen::after{content:"円";position:absolute;right:11px;bottom:11px;font-size:14px;color:var(--sub);pointer-events:none}
+.seg{display:flex;gap:2px;background:var(--fill);border-radius:999px;padding:3px;margin-top:16px}
+.seg button{
+  flex:1;appearance:none;border:0;background:transparent;color:var(--sub);border-radius:999px;min-height:38px;padding:4px 8px;
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.on{color:#fff;box-shadow:0 1px 2px rgba(28,27,25,.18)}
+.seg button.on.me{background:var(--accent)}
+.seg button.on.partner{background:var(--partner)}
+.seg button.on.undecided{background:var(--undec)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.55;margin-top:12px;border-radius:var(--r-sm);padding:8px 10px;background:var(--warn-l);color:var(--warn);border:1px solid var(--warn-line)}
+.note svg.i{width:16px;height:16px;margin-top:2px}
+.detail{font-size:14px;line-height:1.6;margin-top:12px}
+.ev{font-size:12px;line-height:1.6;color:var(--sub);margin-top:12px;border-left:2px solid var(--line);padding-left:10px}
+.verd{display:flex;align-items:center;gap:6px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.verd .vl{font-size:12px;color:var(--sub);font-weight:600;margin-right:auto}
+.verd button{min-height:32px;padding:2px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.verd button:hover{background:var(--fill)}
+.verd button.on.ok{background:var(--accent-l);border-color:var(--accent);color:var(--accent-d)}
+.verd button.on.fixed{background:var(--warn-l);border-color:#D9B45B;color:var(--warn)}
+.verd button.on.unneeded{background:var(--fill);border-color:#B5B3AB;color:var(--undec)}
+#btnAdd{margin-top:8px;border:1px dashed #CFCDC5;color:var(--sub);background:transparent}
+#btnAdd:hover{background:var(--fill);color:var(--ink)}
+.calbox{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.calbox .hint{text-align:center;margin-top:8px}
+/* 鳴る時刻の予告・持ち物/行事の補助入力 */
+.bell{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px;line-height:1.55;font-weight:600;color:var(--accent-d);background:var(--accent-l);border-radius:var(--r-sm);padding:8px 10px}
+.bell.off{background:var(--fill);color:var(--sub);font-weight:500}
+.bell svg.i{width:16px;height:16px;margin-top:3px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+.seg.mini{margin-top:0;flex:none}
+.seg.mini button{flex:none;min-height:32px;font-size:13px;padding:2px 14px}
+.seg button.on.neutral{background:var(--accent)}
+label.chk{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+label.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.setsec h3{font-size:14px;font-weight:700;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.setsec .btn{margin-top:12px}
+/* 明日のバトン */
+.baton{background:var(--surface);border:1px solid var(--line);border-left:4px solid #C77700;border-radius:var(--r);padding:14px 16px;margin:0 0 16px;box-shadow:var(--shadow)}
+.baton h2{font-size:15px;margin:0 0 6px;font-weight:700}
+.baton h2 span{font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-l);border:1px solid var(--warn-line);border-radius:6px;padding:0 6px;margin-left:6px}
+.brow{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.6;padding:3px 0}
+.brow.sub{color:var(--sub);font-size:12px}
+.who{flex:none;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:0 8px;line-height:20px}
+.who.me{background:var(--accent)} .who.partner{background:var(--partner)} .who.undecided{background:var(--undec)}
+.baton .btn{margin-top:10px;min-height:44px;font-size:15px}
+/* 送信後のステップカード */
+.stepok{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--accent-d);margin:0 0 4px}
+.stepok svg.i{width:22px;height:22px;flex:none}
+.steplead{font-size:14px;font-weight:600;margin:16px 0 8px}
+.stepitem{font-size:14px;line-height:1.5;background:var(--fill);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:10px}
+.ringlist{list-style:none;margin:8px 0 0;padding:0}
+.ringlist li{font-size:14px;line-height:1.5;padding:8px 0;border-top:1px solid var(--line)}
+.ringlist b{display:block;font-size:13px;color:var(--accent-d)}
+/* 受け取りモード */
+#recv h2{font-size:18px}
+.rrow{border-top:1px solid var(--line);padding:12px 0}
+.rrow .rt{font-weight:600;font-size:15px;line-height:1.5}
+.rrow .rw{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--accent-d);font-weight:600;margin-top:2px}
+.rrow .rw svg.i{width:16px;height:16px;margin-top:3px}
+.rrow .btn{margin-top:8px;min-height:44px;font-size:14px;text-decoration:none}
+.rmain{margin-top:16px}
+body.recv header.top,body.recv .bottom,body.recv main.wrap>:not(#recv){display:none!important}
+body.recv{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.empty{text-align:center;padding:24px 0;color:var(--sub);font-size:14px;margin:0}
+
+/* 計測ログ（アコーディオン） */
+details.log summary{
+  cursor:pointer;font-weight:700;font-size:17px;min-height:32px;list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+details.log summary::-webkit-details-marker{display:none}
+details.log summary::after{
+  content:"";width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-2px);
+  transition:transform .25s;margin-right:4px;
+}
+details.log[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+details.log[open] > *:not(summary){animation:acc-in .3s ease both}
+@keyframes acc-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.logsum{margin:16px 0 0;font-size:14px;font-weight:600}
+.logrow{font-size:13px;line-height:1.7;border-top:1px solid var(--line);padding:12px 0;color:var(--sub)}
+.logrow b{display:block;font-size:14px;color:var(--ink);font-weight:600}
+.logrow span{display:block}
+.foot{text-align:center;font-size:12px;color:var(--sub);margin:32px 0 8px}
+
+/* 下部固定バー */
+.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:1px solid rgba(28,27,25,.08);
+  padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.bottom .in{max-width:560px;margin:0 auto}
+.bottom .sendmeta{font-size:12px;color:var(--sub);text-align:center;margin-bottom:8px;line-height:1.4}
+.bottom .row2{display:flex;flex-direction:column;gap:2px}
+.bottom .row2 .btn{width:100%}
+.bottom .row2 #btnCopy{min-height:38px;padding:4px 18px;font-size:14px;background:transparent;border-color:transparent;color:var(--accent-d)}
+.bottom .row2 #btnCopy:hover{background:var(--accent-l)}
+.bottom .row2 #btnCopy[disabled]{color:#9A9891;background:transparent}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bottom{background:rgba(255,255,255,.97)}header.top{background:rgba(247,246,243,.97)}}
+
+/* トースト */
+#toast{
+  position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:rgba(28,27,25,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;line-height:1.5;opacity:0;
+  box-shadow:0 8px 24px rgba(28,27,25,.2);
+  transition:opacity .22s,transform .22s;z-index:40;pointer-events:none;max-width:calc(100vw - 32px);text-align:center
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <h1>おたよりバトン<small>v0</small></h1>
+    <button class="ibtn" id="btnSettings" aria-expanded="false" aria-controls="settings" aria-label="設定">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 設定 -->
+  <div class="acc" id="settings">
+   <div class="acc-in"><div class="acc-pad">
+    <section class="panel">
+      <h2>設定</h2>
+      <div class="privacy">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div>APIキーと設定は<b>この端末のlocalStorageにだけ</b>保存されます。プリントの画像は保存しません（読み取りに使うだけで、成功後に破棄します）。</div>
+      </div>
+      <label class="fld first">AIプロバイダ
+        <select id="provider">
+          <option value="claude">Claude（Anthropic）</option>
+          <option value="gemini">Gemini（Google）</option>
+        </select>
+      </label>
+      <label class="fld">APIキー（<span id="keyLabel">Claude</span>）
+        <input type="password" id="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="未入力ならデモモードで試せます">
+      </label>
+      <label class="fld">モデル名
+        <input type="text" id="model" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <span class="hint" id="modelHint"></span>
+      </label>
+      <label class="fld">自分の呼び名<input type="text" id="meName" placeholder="ママ"></label>
+      <label class="fld">パートナーの呼び名<input type="text" id="partnerName" placeholder="パパ"></label>
+      <label class="fld">子どもの呼び名<input type="text" id="childName" placeholder="長女"></label>
+      <label class="fld">置換したい本名・学校名（カンマ区切り）
+        <input type="text" id="redactList" placeholder="例: 山田花子, 〇〇小学校">
+        <span class="hint">保存・表示・LINE本文の前に呼び名へ置換します（「学校」「小」を含む語は「学校」、それ以外は子どもの呼び名に置換）。</span>
+      </label>
+      <div class="setsec">
+        <h3>お知らせ（カレンダー）</h3>
+        <label class="fld">自分のスマホ
+          <select id="phone"><option value="android">Android</option><option value="iphone">iPhone</option></select>
+        </label>
+        <label class="fld">使っているカレンダー
+          <select id="calApp"><option value="google">Googleカレンダー</option><option value="iphone">iPhoneカレンダー</option><option value="other">その他</option></select>
+        </label>
+        <label class="fld" id="fldGoogle">Googleカレンダーの通知は何分前？
+          <select id="gOff"><option value="0">予定の時刻（0分前）</option><option value="10">10分前</option><option value="30">30分前</option><option value="unknown">わからない</option></select>
+          <span class="hint" id="gOffHint"></span>
+        </label>
+        <label class="fld">パートナーのスマホ
+          <select id="pPhone"><option value="iphone">iPhone</option><option value="android">Android</option></select>
+        </label>
+        <label class="fld">子どもが家を出る時刻（朝のお知らせは40分前）<input type="time" id="leaveHome"></label>
+        <label class="fld">パートナーが会社を出る時刻（パートナーの「買う」お知らせ）<input type="time" id="pLeave"></label>
+        <label class="fld">寝かしつけが終わる時刻（夜のお知らせは15分後）<input type="time" id="bedEnd"></label>
+        <label class="fld">自分の「買う」お知らせの時刻（平日）<input type="time" id="meBuy"></label>
+        <p class="hint" id="slotHint"></p>
+        <p class="hint">お知らせを鳴らすのは、お使いのスマホのカレンダーです（このアプリは通知しません）。</p>
+      </div>
+      <div class="setsec">
+        <h3>その他</h3>
+        <button class="btn sec" id="btnIcs">ファイルで書き出す（上級者向け）</button>
+        <p class="hint" id="icsHint"></p>
+      </div>
+      <div style="margin-top:24px">
+        <button class="btn danger" id="btnWipe">すべてのデータを削除</button>
+        <p class="hint" style="text-align:center">APIキー・設定・読み取り結果・計測ログが対象です。</p>
+      </div>
+    </section>
+   </div></div>
+  </div>
+
+  <!-- 取り込み -->
+  <section class="pickbox" id="pickbox">
+    <input type="file" id="file" accept="image/*" capture="environment">
+    <label class="pick" for="file">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      プリントを撮影
+    </label>
+    <p class="pickhint">学年だより、持ち物、提出物、集金のおたよりなど。</p>
+    <div id="previewBox">
+      <img id="preview" alt="プリントのプレビュー">
+      <div id="previewInfo"></div>
+      <div class="stack">
+        <button class="btn" id="btnRead">AIで読み取る</button>
+        <button class="btn sec hidden" id="btnDemoImg">サンプル結果で試す</button>
+      </div>
+    </div>
+    <div class="stack" id="demoOnly">
+      <button class="btn ghost hidden" id="btnDemo">デモモードで試す（APIキー不要）</button>
+    </div>
+  </section>
+
+  <!-- 明日のバトン（保存済みの結果から。明日が期限・持参のものだけ） -->
+  <section class="baton hidden" id="baton" aria-label="明日のバトン">
+    <h2>明日のバトン<span>明日まで</span></h2>
+    <div id="batonBody"></div>
+    <button class="btn sec hidden" id="btnResend"></button>
+  </section>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- 結果 -->
+  <section class="panel hidden" id="result">
+    <h2>読み取り結果</h2>
+    <div class="titlebar"><label for="printTitle">プリント名</label><input type="text" id="printTitle" placeholder="プリント名を入力"></div>
+    <div id="cards"></div>
+    <button class="btn ghost" id="btnAdd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>タスクを追加</button>
+  </section>
+
+  <!-- LINEで渡したあとのステップ（わたしの分をカレンダーに入れる） -->
+  <section class="panel hidden" id="steps" aria-live="polite"></section>
+
+  <!-- 受け取りモード（#t=… のリンクで開いたときだけ表示。宣伝・インストール誘導は置かない） -->
+  <section class="panel hidden" id="recv"></section>
+
+  <!-- 計測ログ -->
+  <section class="panel">
+    <details class="log" id="logBox">
+      <summary>計測ログ</summary>
+      <div id="logBody"></div>
+      <div style="margin-top:16px"><button class="btn sec" id="btnCsv">ログをCSVでコピー</button></div>
+    </details>
+  </section>
+
+  <p class="foot">読み取り結果は、必ず目で確認してから送信してください。</p>
+</main>
+
+<!-- 送信エリア（下部固定） -->
+<div class="bottom">
+  <div class="in">
+    <div class="sendmeta" id="sendMeta">プリントを読み取ると、ここから送れます</div>
+    <div class="row2">
+      <button class="btn" id="btnLine" disabled>LINEで共有する</button>
+      <button class="btn sec" id="btnCopy" disabled>本文をコピー</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== 定数 ===== */
+var LS_SETTINGS='otayori_baton_v0_settings';
+var LS_RESULT='otayori_baton_v0_result';
+var LS_LOG='otayori_baton_v0_log';
+var KINDS={bring:'持ち物',submit:'提出',event:'行事',pay:'集金',other:'その他'};
+var KIND_ORDER=['bring','submit','event','pay','other'];
+var WD=['日','月','火','水','木','金','土'];
+var IS_IPHONE=/iPhone|iPad|iPod/.test(navigator.userAgent||'');
+// 既存キーはそのまま。お知らせ用の設定は後ろに追加（古い保存データは不足分が既定値で埋まる）
+var DEFAULTS={provider:'claude',keyClaude:'',keyGemini:'',modelClaude:'claude-sonnet-4-5',modelGemini:'gemini-2.0-flash',
+  me:'ママ',partner:'パパ',child:'長女',redact:'',
+  phone:IS_IPHONE?'iphone':'android',      // 自分のスマホ（UAから推定）
+  calApp:IS_IPHONE?'iphone':'google',      // 使っているカレンダー（Androidは既定Google。iPhoneは純正）
+  gOff:'30',                               // Googleの通知が何分前か: '0'|'10'|'30'|'unknown'（unknownは0分扱い）
+  pPhone:'iphone',                         // パートナーのスマホ
+  leaveHome:'07:40',                       // 子どもが家を出る時刻 → 朝スロットは40分前
+  pLeave:'18:30',                          // パートナーが会社を出る時刻 → パートナーの買うスロット
+  bedEnd:'21:15',                          // 寝かしつけが終わる時刻 → 夜スロットは15分後
+  meBuy:'12:15'};                          // 自分の買うスロット（平日）
+
+/* ===== 状態 ===== */
+var settings=load(LS_SETTINGS,{});
+for(var k in DEFAULTS){ if(settings[k]===undefined) settings[k]=DEFAULTS[k]; }
+var result=load(LS_RESULT,null);       // {id,title,tasks[],removed[],selectedAt,aiSec,sentSec,provider,demo}
+var logs=load(LS_LOG,[]);
+var plan={reminders:[],bodies:[],byTask:{}}; // リマインド予定の計画（render()のたびに作り直す）
+var flow={sent:false,idx:0,icsOpened:false};  // LINE送信後のステップカードの進み具合（メモリ上のみ）
+var currentImage=null;                 // {dataUrl,base64,w,h,bytes} ※メモリ上のみ。保存しない
+var pendingSelectedAt=null;
+var busyTimer=null;
+
+function $(id){return document.getElementById(id);}
+function load(key,def){ try{ var s=localStorage.getItem(key); return s?JSON.parse(s):def; }catch(e){ return def; } }
+function save(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){ toast('保存できませんでした（容量/設定を確認）'); } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ===== 置換（本名・学校名→呼び名） ===== */
+function redact(s){
+  if(!s) return s;
+  var list=String(settings.redact||'').split(/[,、，]/).map(function(x){return x.trim();}).filter(Boolean);
+  list.sort(function(a,b){return b.length-a.length;});
+  list.forEach(function(n){
+    var to=/学校|小/.test(n)?'学校':(settings.child||'子ども');
+    s=String(s).split(n).join(to);
+  });
+  return s;
+}
+function redactState(){
+  if(!result) return;
+  result.title=redact(result.title);
+  result.tasks.forEach(function(t){
+    t.title=redact(t.title); t.detail=redact(t.detail); t.evidence=redact(t.evidence);
+  });
+}
+
+/* ===== 日付 ===== */
+function pad(n){return (n<10?'0':'')+n;}
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseISO(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return null;
+  var d=new Date(+m[1],+m[2]-1,+m[3]);
+  return (d.getMonth()===+m[2]-1)?d:null;
+}
+function wdOf(s){ var d=parseISO(s); return d?WD[d.getDay()]:''; }
+function fmtDate(s){ var d=parseISO(s); return d?((d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'):''; }
+function addDays(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()); }
+function nextWeekday(target){ // 今日より後で直近の target曜日
+  var d=new Date(); var diff=(target-d.getDay()+7)%7; if(diff===0) diff=7; return addDays(d,diff);
+}
+function srcWeekday(t){ // 原文に書かれた曜日（なければ''）
+  var m=/([月火水木金土日])曜|[（(]([月火水木金土日])[）)]/.exec(t.evidence||'');
+  return m?(m[1]||m[2]):'';
+}
+
+/* ===== 担当 ===== */
+function defaultAssignee(kind){ return (kind==='submit'||kind==='pay')?'me':(kind==='bring'?'partner':'undecided'); }
+function assignLabel(a){ return a==='me'?(settings.me||'わたし'):(a==='partner'?(settings.partner||'パートナー'):'未定'); }
+var ASSIGN_KEYS=['me','partner','undecided']; // 保存値は従来どおり
+var ICON_WARN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+var ICON_BELL='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+var ICON_CHECK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var ICON_X='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+/* ===== 設定UI ===== */
+function applySettingsToUI(){
+  $('provider').value=settings.provider;
+  $('meName').value=settings.me; $('partnerName').value=settings.partner; $('childName').value=settings.child;
+  $('redactList').value=settings.redact;
+  ['phone','calApp','gOff','pPhone','leaveHome','pLeave','bedEnd','meBuy'].forEach(function(k){ $(k).value=settings[k]; });
+  refreshSlotUI();
+  refreshProviderUI();
+}
+function refreshSlotUI(){
+  $('fldGoogle').classList.toggle('hidden',settings.calApp!=='google');
+  $('gOffHint').textContent=settings.gOff==='unknown'?'「わからない」は0分前として扱います。通知が予定の時刻より早く鳴る場合は、30分前などに変えてください。':'';
+  var w=function(p,s){ return hm(slotMinWk(p,s,false)); };
+  $('slotHint').textContent='お知らせの時刻 ― 朝 '+w('me','morning')+'（家を出る40分前）／始業 9:30／買う '+
+    (settings.me||'わたし')+' '+w('me','buy')+'・'+(settings.partner||'パートナー')+' '+w('partner','buy')+'（土日は9:30）／夜 '+w('me','night')+'（寝かしつけの15分後）';
+}
+function refreshProviderUI(){
+  var c=settings.provider==='claude';
+  $('keyLabel').textContent=c?'Claude':'Gemini';
+  $('apiKey').value=c?settings.keyClaude:settings.keyGemini;
+  $('model').value=c?settings.modelClaude:settings.modelGemini;
+  $('modelHint').textContent='既定: '+(c?DEFAULTS.modelClaude:DEFAULTS.modelGemini);
+  refreshDemoButtons();
+}
+function hasKey(){ return !!(settings.provider==='claude'?settings.keyClaude:settings.keyGemini); }
+function refreshDemoButtons(){
+  var noKey=!hasKey();
+  $('btnDemo').classList.toggle('hidden',!noKey || !!currentImage);
+  $('btnDemoImg').classList.toggle('hidden',!noKey);
+  $('btnRead').classList.toggle('hidden',false);
+}
+function saveSettings(){ save(LS_SETTINGS,settings); }
+
+$('btnSettings').onclick=function(){
+  var o=$('settings').classList.toggle('open'); this.setAttribute('aria-expanded',o?'true':'false');
+  this.setAttribute('aria-label',o?'設定を閉じる':'設定');
+};
+$('provider').onchange=function(){ settings.provider=this.value; saveSettings(); refreshProviderUI(); };
+$('apiKey').oninput=function(){ if(settings.provider==='claude') settings.keyClaude=this.value.trim(); else settings.keyGemini=this.value.trim(); saveSettings(); refreshDemoButtons(); };
+$('model').oninput=function(){ var v=this.value.trim(); if(settings.provider==='claude') settings.modelClaude=v; else settings.modelGemini=v; saveSettings(); };
+function bindText(id,key,fallback){
+  $(id).onchange=function(){ settings[key]=this.value.trim()||(fallback||''); this.value=settings[key]; saveSettings(); redactState(); persist(); render(); };
+}
+bindText('meName','me','ママ'); bindText('partnerName','partner','パパ'); bindText('childName','child','長女'); bindText('redactList','redact','');
+// お知らせ設定（変えると、カードの「鳴る時刻」がその場で更新される）
+['phone','calApp','gOff','pPhone'].forEach(function(k){
+  $(k).onchange=function(){
+    settings[k]=this.value;
+    if(k==='phone'){ settings.calApp=this.value==='iphone'?'iphone':'google'; $('calApp').value=settings.calApp; } // 機種を変えたらカレンダーも既定に合わせる
+    saveSettings(); refreshSlotUI(); render();
+  };
+});
+['leaveHome','pLeave','bedEnd','meBuy'].forEach(function(k){
+  $(k).onchange=function(){
+    settings[k]=/^\d{2}:\d{2}$/.test(this.value)?this.value:DEFAULTS[k]; this.value=settings[k];
+    saveSettings(); refreshSlotUI(); render();
+  };
+});
+
+$('btnWipe').onclick=function(){
+  if(!confirm('APIキー・設定・読み取り結果・計測ログをすべて削除します。よろしいですか？')) return;
+  [LS_SETTINGS,LS_RESULT,LS_LOG].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
+  settings={}; for(var k in DEFAULTS) settings[k]=DEFAULTS[k];
+  result=null; logs=[]; flow={sent:false,idx:0,icsOpened:false}; discardImage(); setStatus(null);
+  applySettingsToUI(); render(); toast('全データを削除しました');
+};
+
+/* ===== 画像取り込み ===== */
+$('file').onchange=function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  pendingSelectedAt=Date.now();
+  setStatus(null);
+  var url=URL.createObjectURL(f);
+  var img=new Image();
+  img.onload=function(){
+    var w=img.naturalWidth,h=img.naturalHeight,long=Math.max(w,h),s=long>1600?1600/long:1;
+    var cw=Math.round(w*s),ch=Math.round(h*s);
+    var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+    var ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch); ctx.drawImage(img,0,0,cw,ch);
+    URL.revokeObjectURL(url);
+    var dataUrl=cv.toDataURL('image/jpeg',0.85); // canvas再エンコードでEXIF(位置情報等)は除去される
+    cv.width=cv.height=0;
+    var b64=dataUrl.split(',')[1];
+    currentImage={dataUrl:dataUrl,base64:b64,w:cw,h:ch,bytes:Math.round(b64.length*3/4)};
+    $('preview').src=dataUrl;
+    $('previewInfo').textContent=cw+'×'+ch+' px ／ '+(currentImage.bytes/1024).toFixed(0)+' KB（長辺1600pxに縮小・EXIF除去済み）';
+    $('previewBox').style.display='block';
+    refreshDemoButtons();
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); setStatus('err','画像を読み込めませんでした。別の画像でお試しください。'); };
+  img.src=url;
+  this.value='';
+};
+function discardImage(){
+  currentImage=null; $('preview').removeAttribute('src'); $('previewBox').style.display='none'; $('previewInfo').textContent='';
+  refreshDemoButtons();
+}
+
+/* ===== ステータス ===== */
+function setStatus(mode,msg,showManual){
+  var el=$('status'); el.className=''; el.innerHTML='';
+  if(busyTimer){ clearInterval(busyTimer); busyTimer=null; }
+  if(!mode){ return; }
+  if(mode==='busy'){
+    el.className='busy';
+    el.innerHTML='<div class="spin"></div><div><b>読み取り中…</b><div class="sub"><span id="elapsed">0.0</span> 秒経過</div></div>';
+    var t0=Date.now();
+    busyTimer=setInterval(function(){ var e=$('elapsed'); if(e) e.textContent=((Date.now()-t0)/1000).toFixed(1); },100);
+  }else{
+    el.className='err';
+    el.innerHTML='<div class="errrow">'+ICON_WARN+'<div>'+esc(msg)+'</div></div>'+(showManual?'<div style="margin-top:12px"><button class="btn sec" id="btnManual">手入力で追加する</button></div>':'');
+    var b=$('btnManual'); if(b) b.onclick=startManual;
+  }
+}
+function startManual(){
+  newResult('',[],{aiSec:null,demo:false});
+  addTask(); setStatus(null);
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ===== AI呼び出し ===== */
+function buildPrompt(){
+  var d=new Date();
+  var today=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'曜日）';
+  return [
+    '添付は日本の小学校（小学1〜3年生）の保護者向けプリント（学年だより・学級通信・お知らせ等）の写真です。',
+    '今日の日付は '+today+' です（'+todayISO()+'）。年が書かれていない日付は、今日に最も近い未来の年として解釈してください。',
+    '',
+    '【やること】保護者が「やること（作業タスク）」だけを抽出してください。持ち物の準備、提出物、行事への参加・準備、集金など、保護者が行動する必要があるものだけです。',
+    '単なる連絡・あいさつ・季節の話題・時間割の紹介などはタスクにしません。',
+    '',
+    '【禁止】子ども・先生・保護者などの人名、学校名・学級名は、出力のどこにも含めないでください（「学校」「担任」「子ども」などの一般名詞に言い換える）。',
+    '',
+    '【出力形式】次のJSONだけを返してください。前置き・説明・コードブロック記号は不要です。',
+    '{"printTitle":"プリントの種類がわかる短い名前（例: 学年だより12月号。人名・学校名は含めない）",',
+    ' "tasks":[{',
+    '  "kind":"bring|submit|event|pay|other のいずれか（持ち物=bring／提出=submit／行事=event／集金=pay／その他=other）",',
+    '  "title":"やることを短く（例: 図工の空き箱と芯を持っていく）",',
+    '  "detail":"補足（サイズ・個数・名前を書く等）。なければ空文字",',
+    '  "dueDate":"期限 YYYY-MM-DD。不明ならnull",',
+    '  "eventDate":"行事日 YYYY-MM-DD。なければnull",',
+    '  "amount":"金額（円・数値）。なければnull",',
+    '  "evidence":"根拠になった原文の抜粋（人名・学校名は伏せる）",',
+    '  "confidence":"high|medium|low（読み取りや日付解釈に自信がない場合はlow）"}]}',
+    '',
+    '曜日が書かれている場合は、今日の日付から計算した日付と曜日が一致するようにしてください。タスクが1つもなければ tasks は空配列にしてください。'
+  ].join('\n');
+}
+
+function withTimeout(ms){
+  var c=new AbortController(); var id=setTimeout(function(){c.abort();},ms);
+  return {signal:c.signal,done:function(){clearTimeout(id);}};
+}
+function callClaude(b64,prompt){
+  var to=withTimeout(90000);
+  return fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',signal:to.signal,
+    headers:{'content-type':'application/json','x-api-key':settings.keyClaude,'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:settings.modelClaude||DEFAULTS.modelClaude,max_tokens:2000,messages:[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]})
+  }).then(function(r){ to.done(); return handleHttp(r); }).then(function(j){
+    var t=(j.content||[]).filter(function(c){return c.type==='text';}).map(function(c){return c.text;}).join('');
+    return t;
+  },function(e){ to.done(); throw e; });
+}
+function callGemini(b64,prompt){
+  var to=withTimeout(90000);
+  var model=encodeURIComponent(settings.modelGemini||DEFAULTS.modelGemini);
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+    method:'POST',signal:to.signal,
+    headers:{'content-type':'application/json','x-goog-api-key':settings.keyGemini},
+    body:JSON.stringify({contents:[{role:'user',parts:[{inline_data:{mime_type:'image/jpeg',data:b64}},{text:prompt}]}],
+      generationConfig:{responseMimeType:'application/json',temperature:0.1}})
+  }).then(function(r){ to.done(); return handleHttp(r); }).then(function(j){
+    var c=j.candidates&&j.candidates[0];
+    if(!c||!c.content||!c.content.parts) throw new Error('AIから回答が返りませんでした（'+((c&&c.finishReason)||'空の応答')+'）');
+    return c.content.parts.map(function(p){return p.text||'';}).join('');
+  },function(e){ to.done(); throw e; });
+}
+function handleHttp(r){
+  if(r.ok) return r.json();
+  return r.text().then(function(t){
+    var msg=''; try{ var j=JSON.parse(t); msg=(j.error&&(j.error.message||j.error))||''; }catch(e){ msg=t.slice(0,160); }
+    if(typeof msg!=='string') msg=JSON.stringify(msg);
+    var e=new Error('HTTP '+r.status+(msg?'：'+msg.slice(0,200):'')); e.http=r.status; throw e;
+  });
+}
+function extractJSON(text){
+  var s=String(text||'').replace(/```(?:json)?/gi,'').trim();
+  var a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0||b<a){ var a2=s.indexOf('['),b2=s.lastIndexOf(']'); if(a2<0||b2<a2) throw new Error('JSONが見つかりません'); return {tasks:JSON.parse(s.slice(a2,b2+1))}; }
+  return JSON.parse(s.slice(a,b+1));
+}
+function normalizeTask(x){
+  x=x||{};
+  var kind=KINDS[x.kind]?x.kind:'other';
+  var conf=(x.confidence==='high'||x.confidence==='medium'||x.confidence==='low')?x.confidence:'medium';
+  var due=parseISO(x.dueDate)?x.dueDate:'';
+  var ev=parseISO(x.eventDate)?x.eventDate:'';
+  if(!due&&kind==='event'&&ev) due=ev;
+  var amt=(x.amount===null||x.amount===undefined||x.amount==='')?null:Number(String(x.amount).replace(/[^\d.]/g,''));
+  if(amt!==null&&!isFinite(amt)) amt=null;
+  var t={id:uid(),kind:kind,title:String(x.title||'').trim(),detail:String(x.detail||'').trim(),dueDate:due,eventDate:ev,
+    amount:amt,evidence:String(x.evidence||'').trim(),confidence:conf,assignee:defaultAssignee(kind),verdict:null};
+  t.buy=BUY_RE.test(t.title+t.detail); // 持ち物: 「空き箱」「指定の」「用意して」等は買う必要ありと推定（カードで切り替え可）
+  t.prep=true;                          // 持ち物: 前夜に準備できる
+  t.leave=true;                         // 行事: 休みの調整が要る
+  t.origTitle=t.title; return t;
+}
+
+function readWithAI(){
+  if(!currentImage){ toast('先にプリントを撮影または選択してください'); return; }
+  if(!hasKey()){ setStatus('err','APIキーが未入力です。設定で入力するか、デモモードをお試しください。',false); return; }
+  var selectedAt=pendingSelectedAt||Date.now();
+  var prompt=buildPrompt(), t0=Date.now();
+  setStatus('busy'); setBusyButtons(true);
+  var p=settings.provider==='claude'?callClaude(currentImage.base64,prompt):callGemini(currentImage.base64,prompt);
+  p.then(function(text){
+    var aiSec=(Date.now()-t0)/1000;
+    var j;
+    try{ j=extractJSON(text); if(!j||!Array.isArray(j.tasks)) throw new Error('tasksがありません'); }
+    catch(e){ setStatus('err','AIの回答をJSONとして読めませんでした（'+e.message+'）。もう一度試すか、手入力で追加してください。',true); return; }
+    var tasks=j.tasks.map(normalizeTask).filter(function(t){return t.title;});
+    newResult(String(j.printTitle||'').trim(),tasks,{selectedAt:selectedAt,aiSec:aiSec,demo:false});
+    if(!tasks.length) toast('やることが見つかりませんでした。必要なら追加してください');
+    onReadSuccess();
+  }).catch(function(e){
+    var m=e&&e.name==='AbortError'?'時間切れでした（90秒）。通信状況を確認してもう一度お試しください。'
+      :(e&&e.http===401||e&&e.http===403)?'APIキーが無効か、権限がありません（'+e.message+'）'
+      :(e instanceof TypeError)?'通信できませんでした。ネットワークを確認してください（ブラウザから直接呼べない設定の場合もあります）。'
+      :'読み取りに失敗しました：'+(e&&e.message||e);
+    setStatus('err',m,true);
+  }).then(function(){ setBusyButtons(false); });
+}
+function setBusyButtons(b){ $('btnRead').disabled=b; $('btnDemo').disabled=b; $('btnDemoImg').disabled=b; }
+
+function onReadSuccess(){
+  setStatus(null); discardImage(); pendingSelectedAt=null;
+  render(); $('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ===== デモ ===== */
+function runDemo(){
+  var selectedAt=pendingSelectedAt||Date.now(), t0=Date.now();
+  setStatus('busy'); setBusyButtons(true);
+  setTimeout(function(){
+    var fri=nextWeekday(5), mon=nextWeekday(1), wed=addDays(parseISO(mon),2);
+    var raw=[
+      {kind:'bring',title:'図工の空き箱とトイレットペーパーの芯を持っていく',detail:'空き箱は手のひらサイズ以上。芯は2〜3個',dueDate:fri,eventDate:null,amount:null,
+        evidence:'図工で使います。空き箱と、トイレットペーパーの芯を'+WD[parseISO(fri).getDay()]+'曜日までに持たせてください。',confidence:'high'},
+      {kind:'submit',title:'個人面談の希望日を提出する',detail:'第1〜第3希望まで記入して連絡袋へ',dueDate:mon,eventDate:null,amount:null,
+        evidence:'面談希望日調査票は'+WD[parseISO(mon).getDay()]+'曜日までにご提出ください。',confidence:'high'},
+      {kind:'pay',title:'教材費を集金袋で納める',detail:'おつりのないように',dueDate:wed,eventDate:null,amount:1350,
+        evidence:'算数セット・教材費 1,350円を集金袋に入れて'+WD[parseISO(wed).getDay()]+'曜日までに。',confidence:'medium'}
+    ];
+    newResult('学年だより（デモ）',raw.map(normalizeTask),{selectedAt:selectedAt,aiSec:(Date.now()-t0)/1000,demo:true});
+    onReadSuccess(); setBusyButtons(false);
+  },1200);
+}
+
+/* ===== 結果の保持 ===== */
+function newResult(title,tasks,meta){
+  result={id:uid(),title:title||'',tasks:tasks,removed:[],selectedAt:meta.selectedAt||Date.now(),aiSec:meta.aiSec,sentSec:null,
+    provider:meta.demo?'demo':settings.provider,demo:!!meta.demo,createdAt:Date.now()};
+  flow={sent:false,idx:0,icsOpened:false};
+  redactState(); persist(); render();
+}
+function persist(){
+  if(!result){ return; }
+  redactState();
+  save(LS_RESULT,result); // 画像データは result に含めない
+  var rec={id:result.id,title:result.title,selectedAt:result.selectedAt,aiSec:result.aiSec,sentSec:result.sentSec,provider:result.provider,
+    cards:result.tasks.map(function(t){return {kind:t.kind,title:t.title,verdict:t.verdict};}),
+    removed:result.removed.slice()};
+  var i=-1; logs.forEach(function(l,n){ if(l.id===rec.id) i=n; });
+  if(i>=0) logs[i]=rec; else logs.push(rec);
+  if(logs.length>50) logs=logs.slice(-50);
+  save(LS_LOG,logs);
+}
+function addTask(){
+  if(!result) newResult('',[],{aiSec:null,demo:false});
+  var t=normalizeTask({kind:'other',title:'',confidence:'high'}); t.manual=true;
+  result.tasks.push(t); persist(); render();
+  var inputs=document.querySelectorAll('.f-title'); if(inputs.length) inputs[inputs.length-1].focus();
+}
+
+/* ===== 描画 ===== */
+function accuracy(l){
+  var ok=0,judged=0;
+  (l.cards||[]).forEach(function(c){ if(c.verdict){ judged++; if(c.verdict==='ok') ok++; } });
+  var rem=(l.removed||[]).length; judged+=rem;
+  return {ok:ok,judged:judged,total:(l.cards||[]).length+rem};
+}
+// 持ち物＝「家にある／買う必要あり」＋「前夜に準備できる」、行事＝「休みの調整が要る」
+function optsHTML(t){
+  if(t.kind==='bring'){
+    var buy=taskBuy(t);
+    return '<div class="opts"><div class="seg mini" role="group" aria-label="持ち物の状況">'+
+      '<button type="button" class="neutral'+(!buy?' on':'')+'" data-act="buy" data-b="0" aria-pressed="'+(!buy?'true':'false')+'">家にある</button>'+
+      '<button type="button" class="neutral'+(buy?' on':'')+'" data-act="buy" data-b="1" aria-pressed="'+(buy?'true':'false')+'">買う必要あり</button></div>'+
+      (buy?'':'<label class="chk"><input type="checkbox" data-f="prep"'+(taskPrep(t)?' checked':'')+'>前夜に準備できる</label>')+'</div>';
+  }
+  if(t.kind==='event') return '<div class="opts"><label class="chk"><input type="checkbox" data-f="leave"'+(taskLeave(t)?' checked':'')+'>休みの調整が要る</label></div>';
+  return '';
+}
+function cardHTML(t){
+  var wd=wdOf(t.dueDate), src=srcWeekday(t), warn='';
+  if(t.dueDate&&src&&src!==wd) warn='<div class="note">'+ICON_WARN+'<div>原文は「'+esc(src)+'曜」ですが、この日付は'+esc(wd)+'曜です。確認してください。</div></div>';
+  var evl=(t.eventDate&&t.eventDate!==t.dueDate)?'<div class="detail">行事日: '+esc(fmtDate(t.eventDate))+'</div>':'';
+  var dateLabel=t.kind==='event'?'日付':'期限';
+  var d=parseISO(t.dueDate);
+  var big=d?'<span class="due-v">'+(d.getMonth()+1)+'/'+d.getDate()+'<em>（'+WD[d.getDay()]+'）</em></span>':'<span class="due-none">期限なし</span>';
+  var amtTxt=t.amount==null?'':'<span class="amt">'+Number(t.amount).toLocaleString('ja-JP')+'円</span>';
+  var seg=ASSIGN_KEYS.map(function(a){
+    var on=t.assignee===a;
+    return '<button type="button" class="'+a+(on?' on':'')+'" data-act="assign" data-a="'+a+'" aria-pressed="'+(on?'true':'false')+'">'+esc(assignLabel(a))+'</button>';
+  }).join('');
+  return '<article class="card'+(t.confidence==='low'?' low':'')+'" data-id="'+t.id+'">'+
+    '<div class="card-top">'+
+      '<button class="kind" data-act="kind" title="タップで種類を変更">'+KINDS[t.kind]+'</button>'+
+      '<button class="del" data-act="del" aria-label="このタスクを削除">'+ICON_X+'</button>'+
+    '</div>'+
+    '<input class="f f-title" data-f="title" value="'+esc(t.title)+'" placeholder="やること" aria-label="内容">'+
+    '<div class="due-big"><span class="due-l">'+dateLabel+'</span>'+big+amtTxt+'</div>'+
+    '<div class="fields"><label>'+dateLabel+'を変更<input class="f" type="date" data-f="dueDate" value="'+esc(t.dueDate)+'"></label>'+
+      '<label class="yen">金額<input class="f" type="number" inputmode="numeric" min="0" data-f="amount" value="'+(t.amount==null?'':esc(t.amount))+'"></label></div>'+
+    '<div class="seg" role="group" aria-label="担当">'+seg+'</div>'+
+    optsHTML(t)+
+    bellHTML(t)+
+    warn+evl+
+    (t.detail?'<div class="detail">'+esc(t.detail)+'</div>':'')+
+    (t.confidence==='low'?'<div class="note">'+ICON_WARN+'<div>読み取りの自信度が低い項目です。原文と見比べてください。</div></div>':'')+
+    (t.evidence?'<div class="ev">原文: '+esc(t.evidence)+'</div>':'')+
+    '<div class="verd"><span class="vl">読み取り結果</span>'+
+      [['ok','正しい'],['fixed','修正した'],['unneeded','不要']].map(function(v){
+        return '<button class="'+v[0]+(t.verdict===v[0]?' on':'')+'" data-act="v" data-v="'+v[0]+'">'+v[1]+'</button>';
+      }).join('')+
+    '</div></article>';
+}
+function render(){
+  var has=!!result;
+  plan=buildPlan();
+  refreshSlotUI(); // 呼び名を変えたときも、設定内の時刻の説明を更新する
+  $('result').classList.toggle('hidden',!has);
+  if(has){
+    if(document.activeElement!==$('printTitle')) $('printTitle').value=result.title||'';
+    $('cards').innerHTML=result.tasks.length?result.tasks.map(cardHTML).join(''):'<p class="empty">タスクがありません。下のボタンで追加できます。</p>';
+  }
+  var can=has&&result.tasks.some(function(t){return t.title;});
+  $('btnLine').disabled=!can; $('btnCopy').disabled=!can;
+  var pc=has?result.tasks.filter(function(t){return t.title&&t.assignee==='partner';}).length:0;
+  $('btnLine').textContent=pc?(settings.partner||'パートナー')+'にLINEで渡す':'LINEで共有する';
+  var nMine=has?itemsFor('me').length:0;
+  $('btnIcs').disabled=!nMine;
+  $('icsHint').textContent=nMine?('自分の分の予定 '+nMine+' 件を、.icsファイルで書き出します（iPhoneのカレンダー・PC向け）'):'書き出せる予定がありません（担当・日付を決めると出せます）';
+  renderSteps(); renderBaton();
+  $('sendMeta').textContent=!has?'プリントを読み取ると、ここから送れます'
+    :(result.sentSec!=null?'送信済み（撮影から '+result.sentSec.toFixed(0)+' 秒）。もう一度送ることもできます':'内容を確認して送信してください');
+  renderLog();
+}
+function renderLog(){
+  var h='';
+  if(!logs.length) h='<p class="hint" style="margin-top:16px">まだ記録がありません。</p>';
+  var tot={ok:0,judged:0};
+  logs.slice().reverse().forEach(function(l){
+    var a=accuracy(l); tot.ok+=a.ok; tot.judged+=a.judged;
+    h+='<div class="logrow"><b>'+esc(l.title||'（無題）')+(l.provider==='demo'?'（デモ）':'')+'</b>'+
+      '<span>画像選択: '+(l.selectedAt?new Date(l.selectedAt).toLocaleString('ja-JP'):'-')+'</span>'+
+      '<span>AI応答: '+(l.aiSec==null?'-':l.aiSec.toFixed(1)+'秒')+' ／ 撮影→LINE送信: '+(l.sentSec==null?'未送信':l.sentSec.toFixed(0)+'秒')+'</span>'+
+      '<span>正解率: '+(a.judged?(a.ok+'/'+a.judged+'（'+Math.round(a.ok/a.judged*100)+'%）'):'未記録')+
+      '（全'+a.total+'件中 '+a.judged+'件記録）</span></div>';
+  });
+  if(logs.length) h='<p class="logsum">全体の正解率: '+(tot.judged?(tot.ok+'/'+tot.judged+'（'+Math.round(tot.ok/tot.judged*100)+'%）'):'未記録')+'</p>'+h;
+  $('logBody').innerHTML=h;
+}
+function findTask(el){
+  var c=el.closest('.card'); if(!c||!result) return null;
+  for(var i=0;i<result.tasks.length;i++) if(result.tasks[i].id===c.getAttribute('data-id')) return result.tasks[i];
+  return null;
+}
+
+$('cards').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-act]'); if(!b) return;
+  var t=findTask(b); if(!t) return;
+  var act=b.getAttribute('data-act');
+  if(act==='assign'){ var a=b.getAttribute('data-a'); if(ASSIGN_KEYS.indexOf(a)>=0) t.assignee=a; }
+  else if(act==='kind'){ t.kind=KIND_ORDER[(KIND_ORDER.indexOf(t.kind)+1)%KIND_ORDER.length]; }
+  else if(act==='buy'){ t.buy=b.getAttribute('data-b')==='1'; }
+  else if(act==='v'){ var v=b.getAttribute('data-v'); t.verdict=(t.verdict===v)?null:v; }
+  else if(act==='del'){
+    if(!confirm('このタスクを削除しますか？')) return;
+    result.tasks=result.tasks.filter(function(x){return x!==t;});
+    if(!t.manual) result.removed.push({kind:t.kind,title:t.title,verdict:'unneeded'}); // 削除＝不要として記録
+  }
+  persist(); render();
+});
+$('cards').addEventListener('input',function(e){
+  var f=e.target.getAttribute('data-f'); var t=findTask(e.target); if(!t||!f) return;
+  if(f==='title') t.title=e.target.value;
+  else if(f==='amount') t.amount=e.target.value===''?null:Number(e.target.value);
+  save(LS_RESULT,result);
+});
+$('cards').addEventListener('change',function(e){
+  var f=e.target.getAttribute('data-f'); var t=findTask(e.target); if(!t||!f) return;
+  if(f==='dueDate') t.dueDate=e.target.value;
+  else if(f==='prep') t.prep=e.target.checked;
+  else if(f==='leave') t.leave=e.target.checked;
+  persist(); render();
+});
+$('printTitle').addEventListener('input',function(){ if(result){ result.title=this.value; save(LS_RESULT,result);} });
+$('printTitle').addEventListener('change',function(){ if(result){ result.title=this.value; persist(); render(); } });
+$('btnAdd').onclick=addTask;
+
+/* ===== 日本時間（JST固定）の時刻計算 ===== */
+// 通知時刻はすべて日本時間。日付は 'YYYY-MM-DD'、時刻は「0:00からの分」で持ち、absOf で絶対分（比較・加算用）にする
+function tmin(s,def){ var m=/^(\d{1,2}):(\d{2})$/.exec(s||''); return m?(+m[1]*60+(+m[2])):def; }
+function hm(min){ return Math.floor(min/60)+':'+pad(min%60); }
+function dayNum(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5); }
+function absOf(date,min){ return dayNum(date)*1440+min; }
+function fromAbs(a){
+  var day=Math.floor(a/1440), min=a-day*1440, d=new Date(day*864e5);
+  return {date:d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()),min:min};
+}
+function nowJST(){ return fromAbs(Math.floor((Date.now()+9*36e5)/6e4)); }
+function isWeekend(iso){ var g=parseISO(iso).getDay(); return g===0||g===6; }
+function nextWeekdayAfter(iso){ var d=addDays(parseISO(iso),1); while(isWeekend(d)) d=addDays(parseISO(d),1); return d; }
+// 「木 18:30」「12/11(金) 9:30」。7日以内は曜日だけ
+function fmtRing(date,min,sp){
+  var d=parseISO(date), diff=dayNum(date)-dayNum(nowJST().date), w=WD[d.getDay()];
+  var pre=(diff>=0&&diff<7)?w:((d.getMonth()+1)+'/'+d.getDate()+'('+w+')');
+  return pre+(sp?' ':'')+hm(min);
+}
+
+/* ===== 通知スロット（決定書 第2-1節） ===== */
+// 朝＝子どもが家を出る40分前／夜＝寝かしつけが終わる15分後／買う＝自分は12:15・パートナーは退社時刻（土日は9:30）／始業＝9:30固定
+function slotMinWk(person,slot,weekend){
+  if(slot==='morning') return Math.max(0,tmin(settings.leaveHome,460)-40);
+  if(slot==='night') return Math.min(1425,tmin(settings.bedEnd,1275)+15);
+  if(slot==='start') return 570;
+  return weekend?570:(person==='me'?tmin(settings.meBuy,735):tmin(settings.pLeave,1110));
+}
+function slotMin(person,slot,iso){ return slotMinWk(person,slot,isWeekend(iso)); }
+function gOffset(){ return settings.gOff==='unknown'?0:(+settings.gOff||0); } // 「わからない」は0分として扱う
+
+/* ===== リマインド予定の生成（決定書 第2-2・2-3節） ===== */
+var PREFIX={morning:'【今朝】',night:'【今夜】',buy:'【帰りに】',start:'【休み申請】'};
+var BUY_RE=/空き箱|空箱|指定の|指定|用意して|購入|買|材料/;
+function taskBuy(t){ return t.buy===undefined?BUY_RE.test((t.title||'')+(t.detail||'')):!!t.buy; } // 持ち物: 買う必要あり
+function taskPrep(t){ return t.prep!==false; }   // 持ち物: 前夜に準備できる（既定オン）
+function taskLeave(t){ return t.leave!==false; } // 行事: 休みの調整が要る（既定オン）
+function isA(r){ return r.audible; }
+function byAbs(a,b){ return a.abs-b.abs; }
+
+// 種類ごとの「置きたいスロット」（時系列順・最大2回）。D=持参/提出/行事日、today=今日(JST)
+// 持ち物は ③買う必要あり→買うスロット(2日前)＋前日夜 ／ ①家にあり・前夜に準備できる→前日夜 ／ ②家にあり・前夜は無理→当日朝
+function specsFor(t,D,today){
+  var prev=addDays(parseISO(D),-1), S=[];
+  if(t.kind==='bring'){
+    if(taskBuy(t)) S.push({slot:'buy',date:addDays(parseISO(D),-2),role:'first',pri:1},{slot:'night',date:prev,role:'last',pri:3});
+    else if(taskPrep(t)) S.push({slot:'night',date:prev,role:'last',pri:3});
+    else S.push({slot:'morning',date:D,role:'last',pri:3});
+  }else if(t.kind==='submit'){
+    S.push({slot:'night',date:prev,role:'first',pri:2},{slot:'morning',date:D,role:'last',pri:3});
+  }else if(t.kind==='pay'){
+    S.push({slot:'buy',date:addDays(parseISO(D),-3),role:'first',pri:1},{slot:'night',date:prev,role:'last',pri:3});
+  }else if(t.kind==='event'){
+    if(taskLeave(t)&&dayNum(D)-dayNum(today)>=7) S.push({slot:'start',date:nextWeekdayAfter(today),role:'first',pri:0});
+    S.push({slot:'night',date:prev,role:'last',pri:3});
+  }
+  return S; // other（情報のみ）は空＝通知なし
+}
+// 過ぎたスロットは次の候補へ寄せる（買う→翌日の買う／始業→次の平日／夜→翌朝／朝→なし）。置けなければnull
+function placeSpec(person,s,nowAbs,D,limitAbs){
+  var slot=s.slot, date=s.date;
+  for(var i=0;i<40;i++){
+    if(dayNum(date)>dayNum(D)) return null;
+    var a=absOf(date,slotMin(person,slot,date));
+    if(a>nowAbs){ if(limitAbs!=null&&a>=limitAbs) return null; return {slot:slot,date:date,abs:a}; }
+    if(slot==='buy') date=addDays(parseISO(date),1);
+    else if(slot==='start') date=nextWeekdayAfter(date);
+    else if(slot==='night'){ slot='morning'; date=addDays(parseISO(date),1); }
+    else return null;
+  }
+  return null;
+}
+function baseName(t){
+  var s=String(t.title||'').trim().replace(/[。.!！\s]+$/,'');
+  s=s.replace(/(を|で|に)?(持っていく|持って行く|持たせる|持参する|持参|提出する|提出|納める|納入する|準備する|用意する)$/,'');
+  if(t.kind==='pay'){
+    s=s.replace(/(を|で)?集金袋(で|に)?$/,'');
+    if(t.amount!=null&&t.amount!==''&&s.indexOf('円')<0) s+=Number(t.amount).toLocaleString('ja-JP')+'円';
+  }
+  return redact(s||t.title||'（無題）');
+}
+// ロック画面では題名しか読まれないので、動作が題名だけで分かる形にする
+function summaryFor(t,slot){
+  var b=baseName(t), k=t.kind;
+  if(slot==='start'){ var d=parseISO(calDate(t)); return b+'（'+(d.getMonth()+1)+'/'+d.getDate()+'）'; }
+  if(slot==='buy') return k==='pay'?b+'の小銭を用意':b+'を買う';
+  if(slot==='night') return k==='bring'?b+'を玄関に準備':k==='submit'?b+'を書く':k==='pay'?b+'を封筒に入れる':b+'の時間と持ち物を確認';
+  if(slot==='morning') return k==='submit'?b+'を連絡袋に入れた？':b+'を持たせる';
+  return b;
+}
+function descFor(tasks){
+  var L=[];
+  tasks.forEach(function(t){
+    L.push(redact(t.title));
+    if(t.detail) L.push(redact(t.detail));
+    if(t.amount!=null&&t.amount!=='') L.push('金額: '+Number(t.amount).toLocaleString('ja-JP')+'円');
+  });
+  if(result&&result.title) L.push('プリント: '+redact(result.title));
+  L.push('おたよりバトンで作成');
+  return L.join('\n');
+}
+// plan = {reminders:[{key,person,slot,date,min,abs,tasks[],pri,audible,title,desc}], bodies:[{task,date}], byTask:{id:[reminder]}}
+function buildPlan(){
+  var plan={reminders:[],bodies:[],byTask:{}};
+  if(!result) return plan;
+  var now=nowJST(), nowAbs=absOf(now.date,now.min), map={};
+  result.tasks.forEach(function(t){
+    if(!t.title||t.assignee==='undecided') return;               // 未定はリマインドを作らない
+    var D=calDate(t); if(!D) return;
+    plan.byTask[t.id]=[];
+    if(t.kind==='event') plan.bodies.push({task:t,date:D});       // 行事本体は実日付で入れる（アラームなし）
+    var person=t.assignee, specs=specsFor(t,D,now.date), placed=[], lastAbs=null;
+    for(var i=specs.length-1;i>=0;i--){                          // 最後の1回を先に置き、1回目はそれより前に限る
+      var p=placeSpec(person,specs[i],nowAbs,D,specs[i].role==='first'?lastAbs:null);
+      if(p){ p.pri=specs[i].pri; placed.unshift(p); if(specs[i].role==='last') lastAbs=p.abs; }
+    }
+    if(placed.length) placed[placed.length-1].pri=3;             // 最後に鳴る1回は削らない
+    var seen={};
+    placed.forEach(function(p){
+      var key=person+'|'+p.slot+'|'+p.date; if(seen[key]) return; seen[key]=1;
+      var r=map[key];                                            // 同じ人・同じスロットは1予定にまとめる
+      if(!r) r=map[key]={key:key,person:person,slot:p.slot,date:p.date,min:slotMin(person,p.slot,p.date),abs:p.abs,tasks:[],pri:0,audible:true};
+      r.tasks.push(t); r.pri=Math.max(r.pri,p.pri); plan.byTask[t.id].push(r);
+    });
+  });
+  var rems=Object.keys(map).map(function(k){return map[k];}).sort(byAbs);
+  ['me','partner'].forEach(function(person){
+    var mine=rems.filter(function(r){return r.person===person;});
+    // 優先度の低いもの（⑥始業→③⑤の早め→他の1回目）から通知なしにする。各タスクの最後の1回(pri3)は残す
+    var drop=function(list){
+      var c=list.filter(function(r){return r.audible&&r.pri<3;}).sort(function(a,b){return a.pri-b.pri||a.abs-b.abs;})[0];
+      if(!c) return false; c.audible=false; return true;
+    };
+    while(mine.filter(isA).length>4&&drop(mine)){}                // 1プリント1人最大4回
+    var days={}; mine.forEach(function(r){ (days[r.date]=days[r.date]||[]).push(r); });
+    Object.keys(days).forEach(function(d){ var l=days[d]; while(l.filter(isA).length>3&&drop(l)){} }); // 1人1日最大3回
+  });
+  rems.forEach(function(r){
+    r.title=PREFIX[r.slot]+r.tasks.map(function(t){return summaryFor(t,r.slot);}).join('・');
+    r.desc=descFor(r.tasks);
+  });
+  plan.reminders=rems;
+  return plan;
+}
+function ringTimes(person,sp){
+  return plan.reminders.filter(function(r){return r.person===person&&r.audible;}).map(function(r){return fmtRing(r.date,r.min,sp);});
+}
+function ringLine(t){
+  var au=(plan.byTask[t.id]||[]).filter(isA).sort(byAbs).map(function(r){return fmtRing(r.date,r.min);});
+  return au.length?au.join('・')+'にお知らせ':'';
+}
+function bellHTML(t){
+  var txt, off=false;
+  if(t.assignee==='undecided'){ txt='担当が決まると鳴ります'; off=true; }
+  else if(t.kind==='other'){ txt='お知らせなし（情報のみ。種類を変えると鳴ります）'; off=true; }
+  else if(!calDate(t)){ txt='日付を入れると鳴ります'; off=true; }
+  else{
+    var rs=(plan.byTask[t.id]||[]), au=rs.filter(isA).sort(byAbs);
+    if(au.length) txt=assignLabel(t.assignee)+' '+au.map(function(r){return fmtRing(r.date,r.min);}).join('・');
+    else if(rs.length){ txt='カレンダーに表示だけします（1プリントの上限を超えるため鳴りません）'; off=true; }
+    else{ txt='お知らせできる時刻が過ぎています'; off=true; }
+  }
+  return '<div class="bell'+(off?' off':'')+'">'+ICON_BELL+'<span>'+esc(txt)+'</span></div>';
+}
+
+/* ===== LINE本文（決定書 4-4） ===== */
+function taskLine(t){
+  var s=redact(t.title);
+  if(t.kind==='pay'&&t.amount!=null&&s.indexOf('円')<0) s+=' '+Number(t.amount).toLocaleString('ja-JP')+'円';
+  else if(t.kind!=='pay'&&t.amount!=null) s+='（'+Number(t.amount).toLocaleString('ja-JP')+'円）';
+  var d=calDate(t);
+  return '□ '+(d?fmtDate(d)+(t.kind==='event'?' ':'まで '):'')+s;
+}
+function calLabel(){ return settings.pPhone==='android'?'Googleカレンダーに入れる':'iPhoneのカレンダーに入れる'; }
+function b64uEnc(str){
+  var bytes=new TextEncoder().encode(str), bin='';
+  for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64uDec(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  var bin=atob(s), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+// 受け取りリンク。データはURLの # 以降だけ（どこにも保存しない）。LINE内ブラウザを避けるため openExternalBrowser を付ける
+function recvLink(){
+  var hasOwn=result.tasks.some(function(t){return t.title&&t.assignee==='partner'&&t.kind!=='other'&&calDate(t);});
+  var its=itemsFor('partner'); if(!hasOwn||!its.length) return '';
+  var o={v:1,i:result.id,p:redact(result.title||''),me:settings.me,pa:settings.partner,pp:settings.pPhone==='android'?'a':'i',
+    r:its.map(function(it){ return {u:it.ukey,t:it.title,x:it.desc,d:it.date,m:it.min,a:it.alarm?1:0}; })};
+  var base=(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('#')[0];
+  return base+'?openExternalBrowser=1#t='+b64uEnc(JSON.stringify(o));
+}
+function buildText(){
+  if(!result) return '';
+  redactState(); plan=buildPlan();
+  var L=['📮おたより【'+(result.title||'プリント')+'／'+(settings.child||'子ども')+'】'];
+  var groups=[['partner','👨'+(settings.partner||'パートナー')+'の分'],['me','👩'+(settings.me||'わたし')+'の分'],['undecided','❓まだ決めてない（相談しよう）']];
+  groups.forEach(function(g){
+    var items=result.tasks.filter(function(t){return t.title&&t.assignee===g[0];});
+    if(!items.length) return;
+    L.push(g[1]);
+    items.forEach(function(t){ L.push(taskLine(t)); var w=ringLine(t); if(w) L.push('　└ '+w); });
+    if(g[0]==='partner'){
+      var link=recvLink();
+      if(link){ var tm=ringTimes('partner'); L.push('📅 '+calLabel()+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
+    }
+  });
+  L.push('📮おたよりバトンで作成');
+  return L.join('\n');
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){return true;},function(){return legacyCopy(text);});
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0,text.length); var ok=document.execCommand('copy'); document.body.removeChild(ta); return ok;
+  }catch(e){ return false; }
+}
+function markSent(){
+  if(result&&result.sentSec==null&&result.selectedAt){ result.sentSec=(Date.now()-result.selectedAt)/1000; persist(); render(); }
+}
+// 共有シート → だめなら line.me → だめならコピー。done(msg) は「渡せた」ときに呼ぶ
+function shareText(text,done){
+  var viaUrl=function(){
+    var w=null; try{ w=window.open('https://line.me/R/share?text='+encodeURIComponent(text),'_blank'); }catch(e){}
+    if(w){ done('LINEを開きました。送信を完了してください'); return; }
+    copyText(text).then(function(ok){ if(ok) done('本文をコピーしました。LINEに貼り付けてください'); else toast('送信できませんでした。「本文をコピー」をお試しください'); });
+  };
+  if(navigator.share){
+    navigator.share({text:text}).then(function(){ done('共有しました'); },function(e){
+      if(e&&e.name==='AbortError') return; // ユーザーが共有シートを閉じた
+      viaUrl();
+    });
+  }else viaUrl();
+}
+$('btnCopy').onclick=function(){
+  copyText(buildText()).then(function(ok){ toast(ok?'本文をコピーしました':'コピーできませんでした。長押しで選択してください'); });
+};
+$('btnLine').onclick=function(){
+  var text=buildText(); if(!text) return;
+  shareText(text,function(msg){
+    flow.sent=true; markSent(); render(); toast(msg);
+    var s=$('steps'); if(s&&!s.classList.contains('hidden')) s.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+};
+
+/* ===== カレンダー連携（共通） ===== */
+// カレンダーに載せる日付。行事は行事日を優先、それ以外は期限を優先（どちらか一方だけでも可）
+function calDate(t){
+  var a=t.kind==='event'?(t.eventDate||t.dueDate):(t.dueDate||t.eventDate);
+  return parseISO(a)?a:'';
+}
+// 行事本体の説明文
+function calDescLines(t){
+  var L=[];
+  if(t.detail) L.push(t.detail);
+  if(t.amount!=null&&t.amount!=='') L.push('金額: '+Number(t.amount).toLocaleString('ja-JP')+'円');
+  if(t.evidence) L.push('原文: '+t.evidence);
+  if(result&&result.title) L.push('プリント: '+result.title);
+  L.push('おたよりバトンで作成');
+  return L.map(redact);
+}
+function ymd(iso){ return iso.replace(/-/g,''); }                 // 2026-12-02 → 20261202
+function nextYmd(iso){ return ymd(addDays(parseISO(iso),1)); }   // 終日イベントの終了日は翌日（排他的）
+function ltime(date,min){ return ymd(date)+'T'+pad(Math.floor(min/60))+pad(min%60)+'00'; }
+// 書き出し項目: {ukey,uid,title,desc,date,min(null=終日),alarm,abs}
+// リマインド予定＝時刻つき15分。行事本体＝実日付・アラームなし（家族の予定として両方のカレンダーに入る）
+function itemsFor(person){
+  var out=[], rid=result?result.id:'x';
+  plan.reminders.forEach(function(r){
+    if(r.person!==person) return;
+    out.push({ukey:r.person+'-'+r.slot+'-'+r.date,title:r.title,desc:r.desc,date:r.date,min:r.min,alarm:r.audible,abs:r.abs});
+  });
+  plan.bodies.forEach(function(b){
+    var t=b.task;
+    out.push({ukey:'ev-'+t.id,title:'【行事】'+redact(t.title),desc:calDescLines(t).join('\n'),date:b.date,min:null,alarm:false,abs:absOf(b.date,0)});
+  });
+  out.sort(byAbs);
+  out.forEach(function(it){ it.uid=rid+'-'+it.ukey+'@otayori-baton'; }); // プリント＋担当＋スロット＋日付で固定：書き出し直しても重複しにくい
+  return out;
+}
+// Google向け: 通知を鳴らさない予定（上限超え）は出さない（Googleは既定通知が付いてしまうため）
+function googleItems(person){ return itemsFor(person).filter(function(it){return it.min==null||it.alarm;}); }
+
+/* ===== .ics（iPhone向け・上級者向け書き出し） ===== */
+function icsEscape(s){ // RFC5545 TEXT のエスケープ（\ ; , 改行）
+  return String(s==null?'':s).replace(/\r\n|\r|\n/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')
+    .replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+}
+function utf8Len(cp){ return cp<0x80?1:cp<0x800?2:cp<0x10000?3:4; }
+function icsFold(line){ // 75オクテット超は CRLF+空白で折り返す。文字（コードポイント）の途中では切らない
+  var out=[],cur='',bytes=0,limit=75;
+  Array.from(line).forEach(function(ch){
+    var n=utf8Len(ch.codePointAt(0));
+    if(bytes+n>limit){ out.push(cur); cur=' '; bytes=1; limit=75; }
+    cur+=ch; bytes+=n;
+  });
+  out.push(cur);
+  return out.join('\r\n');
+}
+function icsStamp(){ return new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''); } // 20261202T120000Z
+function buildICS(items){
+  var stamp=icsStamp();
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//otayori-baton//v0//JA','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE','TZID:Asia/Tokyo','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0900','TZOFFSETTO:+0900','TZNAME:JST','END:STANDARD','END:VTIMEZONE'];
+  items.forEach(function(it){
+    L.push('BEGIN:VEVENT','UID:'+it.uid,'DTSTAMP:'+stamp);
+    if(it.min==null){
+      L.push('DTSTART;VALUE=DATE:'+ymd(it.date),'DTEND;VALUE=DATE:'+nextYmd(it.date)); // 時刻なし＝終日
+    }else{
+      var e=fromAbs(absOf(it.date,it.min)+15);
+      L.push('DTSTART;TZID=Asia/Tokyo:'+ltime(it.date,it.min),'DTEND;TZID=Asia/Tokyo:'+ltime(e.date,e.min));
+    }
+    L.push('SUMMARY:'+icsEscape(it.title),'DESCRIPTION:'+icsEscape(it.desc));
+    // アラームは開始時刻ちょうどに1つだけ（1回の通知＝1つの予定）。行事本体・通知なし予定には付けない
+    if(it.min!=null&&it.alarm) L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(it.title),'TRIGGER:PT0S','END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+function downloadBlob(blob,name){
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; a.style.display='none'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1000);
+}
+// .icsはSafariで直接開く（共有シートにはカレンダーが出ない）。新しいタブで開き、アプリの画面は残す
+function openICSFile(text,name){
+  var blob=new Blob([text],{type:'text/calendar;charset=utf-8'});
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'');
+  if(!ios){ downloadBlob(blob,name); return; }
+  var url=URL.createObjectURL(blob), w=null;
+  try{ w=window.open(url,'_blank'); }catch(e){}
+  if(!w) location.href=url;
+}
+function exportICS(){
+  redactState(); plan=buildPlan();
+  var items=itemsFor('me'); if(!items.length){ toast('書き出せる予定がありません'); return; }
+  var text=buildICS(items), name='otayori-baton.ics';
+  var blob=new Blob([text],{type:'text/calendar;charset=utf-8'});
+  var fallback=function(){ downloadBlob(blob,name); toast('.icsを保存しました。開いてカレンダーに追加してください'); };
+  try{
+    var file=(typeof File==='function')?new File([blob],name,{type:'text/calendar'}):null;
+    if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'おたよりバトン'}).then(function(){ toast('共有しました'); },function(e){
+        if(e&&e.name==='AbortError') return; // 共有シートを閉じただけ
+        fallback();
+      });
+      return;
+    }
+  }catch(e){}
+  fallback();
+}
+
+$('btnIcs').onclick=exportICS;
+
+/* ===== Googleカレンダー（予定ごとのテンプレートリンク） ===== */
+// 通知時刻は指定できないので、開始時刻を「通知が何分前か」の分だけ後ろにずらす（スロット時刻ちょうどに鳴らす）
+function googleURL(it,off){
+  var d;
+  if(it.min==null) d=ymd(it.date)+'/'+nextYmd(it.date);
+  else{ var a=absOf(it.date,it.min)+(off||0), s=fromAbs(a), e=fromAbs(a+15); d=ltime(s.date,s.min)+'/'+ltime(e.date,e.min); }
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)+'&dates='+d+
+    (it.min==null?'':'&ctz=Asia%2FTokyo')+'&details='+encodeURIComponent(it.desc);
+}
+function openLink(url){
+  var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ document.body.removeChild(a); },500);
+}
+
+/* ===== 送信後のステップカード（決定書 4-3） ===== */
+function myRoute(){ // 自分の分の入れ方: google＝予定ごとのリンク／ics＝iPhoneのカレンダー
+  if(settings.calApp==='google') return 'google';
+  if(settings.calApp==='iphone') return 'ics';
+  return settings.phone==='iphone'?'ics':'google';
+}
+function renderSteps(){
+  var box=$('steps'), show=!!(flow.sent&&result);
+  box.classList.toggle('hidden',!show); if(!show) return;
+  var pc=result.tasks.filter(function(t){return t.title&&t.assignee==='partner';}).length;
+  var mc=result.tasks.filter(function(t){return t.title&&t.assignee==='me';}).length;
+  var items=mc?googleItems('me'):[], n=items.length;   // 自分の担当が0件ならこのカードは出さない
+  var h='<div class="stepok">'+ICON_CHECK+'<span>'+esc(pc?(settings.partner||'パートナー')+'に渡しました':'共有しました')+'</span></div>';
+  if(n){
+    var route=myRoute(), fin=false;
+    h+='<p class="steplead">つぎ：わたしの分をカレンダーに入れる（'+n+'件）</p>';
+    if(route==='google'){
+      if(flow.idx<n){
+        h+='<div class="stepitem">'+esc(items[flow.idx].title)+'</div>'+
+          '<button class="btn" id="btnStep">Googleカレンダーに追加（'+(flow.idx+1)+'/'+n+'）</button>'+
+          '<p class="hint">開いたら「保存」を押して、この画面に戻ってください。戻ると次の予定に進めます。</p>';
+      }else fin=true;
+    }else{
+      if(!flow.icsOpened) h+='<button class="btn" id="btnStep">iPhoneのカレンダーに入れる（'+n+'件まとめて）</button>'+
+        '<p class="hint">開いたら「すべてを追加」を押してください。追加先は「仕事」ではなく、iCloudなど個人のカレンダーを選びます。</p>';
+      else fin=true;
+    }
+    if(fin){
+      var rs=plan.reminders.filter(function(r){return r.person==='me'&&r.audible;});
+      h+='<div class="stepok">'+ICON_CHECK+'<span>完了。'+(rs.length?esc(ringTimes('me',true).join('と'))+'に鳴ります':'予定を入れました')+'</span></div>';
+      if(rs.length) h+='<ul class="ringlist">'+rs.map(function(r){return '<li><b>'+esc(fmtRing(r.date,r.min,true))+'</b>'+esc(r.title)+'</li>';}).join('')+'</ul>';
+    }
+  }
+  box.innerHTML=h;
+}
+$('steps').addEventListener('click',function(e){
+  var b=e.target.closest('#btnStep'); if(!b) return;
+  plan=buildPlan(); var items=googleItems('me');
+  if(myRoute()==='google'){ if(flow.idx<items.length){ openLink(googleURL(items[flow.idx],gOffset())); flow.idx++; } }
+  else{ openICSFile(buildICS(items),'otayori-baton.ics'); flow.icsOpened=true; }
+  render();
+});
+
+/* ===== 明日のバトン（ホーム上部・決定書 4-7） ===== */
+var batonPartner=[];
+function renderBaton(){
+  var box=$('baton'); batonPartner=[];
+  if(!result){ box.classList.add('hidden'); return; }
+  var now=nowJST(), tm=addDays(parseISO(now.date),1);
+  var list=result.tasks.filter(function(t){return t.title&&t.kind!=='other'&&calDate(t)===tm;});
+  if(!list.length){ box.classList.add('hidden'); return; }
+  var h='';
+  ASSIGN_KEYS.forEach(function(a){
+    var ts=list.filter(function(t){return t.assignee===a;}); if(!ts.length) return;
+    if(a==='partner') batonPartner=ts;
+    ts.slice(0,3).forEach(function(t){
+      h+='<div class="brow"><span class="who '+a+'">'+esc(assignLabel(a))+'</span><span>'+esc(baseName(t))+'</span></div>';
+    });
+    if(ts.length>3) h+='<div class="brow sub">ほか '+(ts.length-3)+'件</div>';
+  });
+  $('batonBody').innerHTML=h;
+  var show=batonPartner.length&&now.min>=1200&&now.min<1380; // 20:00〜23:00だけ
+  $('btnResend').classList.toggle('hidden',!show);
+  $('btnResend').textContent=(settings.partner||'パートナー')+'に明日の分をもう一度送る';
+  box.classList.remove('hidden');
+}
+$('btnResend').onclick=function(){
+  if(!result||!batonPartner.length) return;
+  plan=buildPlan();
+  var L=['📮明日の分、もう一度おねがい（'+(result.title||'プリント')+'）'];
+  batonPartner.forEach(function(t){ L.push(taskLine(t)); var w=ringLine(t); if(w) L.push('　└ '+w); });
+  var link=recvLink();
+  if(link){ var tm=ringTimes('partner'); L.push('📅 '+calLabel()+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
+  L.push('📮おたよりバトンで作成');
+  shareText(L.join('\n'),function(msg){ toast(msg); });
+};
+
+/* ===== 受け取りモード（同じHTMLの別表示・決定書 4-5） ===== */
+var recv=null;
+function parseRecv(){
+  var m=/^#t=(.+)$/.exec(location.hash||''); if(!m) return null;
+  try{ var o=JSON.parse(b64uDec(m[1])); return (o&&Array.isArray(o.r))?o:null; }catch(e){ return null; }
+}
+function enterRecv(o){
+  recv={o:o,mode:o.pp==='a'?'a':'i',off:30};
+  recv.items=o.r.map(function(x){
+    return {uid:(o.i||'x')+'-'+x.u+'@otayori-baton',title:String(x.t||''),desc:String(x.x||''),date:x.d,min:(x.m==null?null:x.m),alarm:x.a!==0};
+  }).filter(function(it){return parseISO(it.date);});
+  document.body.classList.add('recv'); $('recv').classList.remove('hidden');
+  drawRecv();
+}
+function recvShown(){ return recv.mode==='i'?recv.items:recv.items.filter(function(it){return it.min==null||it.alarm;}); }
+function drawRecv(){
+  var o=recv.o, isI=recv.mode==='i', shown=recvShown();
+  var h='<h2>'+esc(o.me||'家族')+'から、'+esc(o.pa||'あなた')+'の分が届いています</h2>';
+  if(o.p) h+='<p class="hint" style="margin:-8px 0 8px">'+esc(o.p)+'</p>';
+  shown.forEach(function(it){
+    var when=it.min==null?'行事の予定（鳴りません）':(it.alarm?fmtRing(it.date,it.min,true)+' に鳴ります':'カレンダーに入ります（鳴りません）');
+    h+='<div class="rrow"><div class="rt">'+esc(it.title)+'</div><div class="rw">'+ICON_BELL+'<span>'+esc(when)+'</span></div>'+
+      (isI?'':'<a class="btn sec gl" href="'+esc(googleURL(it,it.min==null?0:recv.off))+'" target="_blank" rel="noopener">Googleカレンダーに追加</a>')+'</div>';
+  });
+  if(isI){
+    h+='<div class="rmain"><button class="btn" id="rcvAdd">iPhoneのカレンダーに追加</button>'+
+      '<p class="hint">追加先は「仕事」ではなく、「iCloud」などの個人のカレンダーを選んでください。</p>'+
+      '<button class="btn ghost" id="rcvSave">開けないときは、ファイルとして保存</button></div>';
+  }else{
+    h+='<label class="fld">Googleカレンダーの通知は何分前ですか？<select id="rcvOff">'+
+      [['0','予定の時刻'],['10','10分前'],['30','30分前']].map(function(x){return '<option value="'+x[0]+'"'+(String(recv.off)===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+
+      '</select><span class="hint">鳴る時刻に合わせて、予定の開始時刻をずらします。</span></label>'+
+      '<p class="hint">上の「Googleカレンダーに追加」を予定ごとに押し、保存してください。</p>';
+  }
+  h+='<div class="calbox"><button class="btn sec" id="rcvReply">入れたよ、とLINEで返す</button>'+
+    '<p class="hint">追加できたら押すと、'+esc(o.me||'相手')+'に「カレンダーに入れました」とLINEで伝えられます。</p></div>'+
+    '<div style="text-align:center"><button class="btn ghost" id="rcvSwitch" style="width:auto">'+(isI?'Androidの方はこちら':'iPhoneの方はこちら')+'</button></div>';
+  $('recv').innerHTML=h;
+}
+$('recv').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b||!recv) return;
+  if(b.id==='rcvAdd') openICSFile(buildICS(recv.items),'otayori-baton.ics');
+  else if(b.id==='rcvSave') downloadBlob(new Blob([buildICS(recv.items)],{type:'text/calendar;charset=utf-8'}),'otayori-baton.ics');
+  else if(b.id==='rcvSwitch'){ recv.mode=recv.mode==='i'?'a':'i'; drawRecv(); }
+  else if(b.id==='rcvReply'){
+    shareText('📅カレンダーに入れました（'+recvShown().length+'件）',function(msg){ toast(msg); });
+  }
+});
+$('recv').addEventListener('change',function(e){
+  if(e.target.id==='rcvOff'&&recv){ recv.off=+e.target.value||0; drawRecv(); }
+});
+
+/* ===== CSV ===== */
+function csvCell(v){ v=(v==null?'':String(v)); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+$('btnCsv').onclick=function(){
+  var rows=[['print_id','print_title','provider','selected_at','ai_sec','send_sec','kind','task_title','verdict']];
+  logs.forEach(function(l){
+    var base=[l.id,l.title,l.provider,l.selectedAt?new Date(l.selectedAt).toISOString():'',l.aiSec==null?'':l.aiSec.toFixed(1),l.sentSec==null?'':l.sentSec.toFixed(0)];
+    (l.cards||[]).forEach(function(c){ rows.push(base.concat([c.kind,c.title,c.verdict||''])); });
+    (l.removed||[]).forEach(function(c){ rows.push(base.concat([c.kind,c.title,'unneeded(deleted)'])); });
+  });
+  var csv=rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');
+  copyText(csv).then(function(ok){ toast(ok?'CSVをコピーしました':'コピーできませんでした'); });
+};
+
+/* ===== トースト ===== */
+var toastTimer=null;
+function toast(msg){
+  var el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },3200);
+}
+
+/* ===== ボタン結線・初期化 ===== */
+$('btnRead').onclick=readWithAI;
+$('btnDemo').onclick=runDemo;
+$('btnDemoImg').onclick=runDemo;
+
+var rx=parseRecv();
+if(rx){
+  enterRecv(rx);               // 受け取りモード: 撮影UI・設定・保存データには触れない
+}else{
+  applySettingsToUI();
+  if(result&&result.tasks) { redactState(); }
+  else result=null;
+  render();
+}
+// 検証用フック（scratch/check-reminders.js が使う。通常は何もしない）
+if(window.__OTAYORI_TEST__){
+  window.__OTAYORI_TEST__.api={
+    settings:function(){return settings;}, setResult:function(r){result=r;}, getResult:function(){return result;},
+    buildPlan:buildPlan, setPlan:function(){plan=buildPlan();return plan;}, buildText:buildText, itemsFor:itemsFor, googleItems:googleItems,
+    buildICS:buildICS, googleURL:googleURL, gOffset:gOffset, normalizeTask:normalizeTask, parseRecv:parseRecv
+  };
+}
+})();
+</script>
+</body>
+</html>
