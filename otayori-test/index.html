@@ -1118,11 +1118,9 @@ function composeText(tasks,partnerHead){
     if(L.length) L.push('');
     L.push(g[1]);
     items.forEach(function(t){ L.push(taskLine(t)); var n=noteLine(t,g[0]); if(n) L.push(n); });
-    if(g[0]==='partner'){
-      var link=recvLink();
-      if(link){ var tm=ringTimes('partner'); L.push('カレンダーに入れる場合はここから'+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
-    }
   });
+  var link=recvLink();   // 受け取りリンクは全セクションの後、文面の最後に置く
+  if(link){ var tm=ringTimes('partner'); L.push('',(settings.partner||'パートナー')+'のカレンダーはここから'+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
   return L.join('\n');
 }
 function b64uEnc(str){
