@@ -1094,12 +1094,37 @@ function bellHTML(t){
 /* ===== LINE本文（決定書 4-4） ===== */
 function taskLine(t){
   var s=redact(t.title);
-  if(t.kind==='pay'&&t.amount!=null&&s.indexOf('円')<0) s+=' '+Number(t.amount).toLocaleString('ja-JP')+'円';
-  else if(t.kind!=='pay'&&t.amount!=null) s+='（'+Number(t.amount).toLocaleString('ja-JP')+'円）';
+  if(t.kind==='pay'&&t.amount!=null&&t.amount!==''&&s.indexOf('円')<0) s+=' '+Number(t.amount).toLocaleString('ja-JP')+'円';
+  else if(t.kind!=='pay'&&t.amount!=null&&t.amount!=='') s+='（'+Number(t.amount).toLocaleString('ja-JP')+'円）';
+  if(t.kind==='pay'&&/おつり/.test(t.detail||'')) s+='（おつりなし）';
   var d=calDate(t);
-  return '□ '+(d?fmtDate(d)+(t.kind==='event'?' ':'まで '):'')+s;
+  return '・'+(d?fmtDate(d)+(t.kind==='event'?' ':'まで '):'')+s;
 }
-function calLabel(){ return settings.pPhone==='android'?'Googleカレンダーに入れる':'iPhoneのカレンダーに入れる'; }
+// 補足行：パートナーに買うスロットがあれば「木の帰りに買ってきてくれると助かる」、なければ内訳テキストを簡潔に
+function noteLine(t,who){
+  var buy=null;
+  (plan.byTask[t.id]||[]).forEach(function(r){ if(r.slot==='buy'&&r.person===who&&(!buy||r.abs<buy.abs)) buy=r; });
+  if(buy&&who==='partner') return '　'+WD[parseISO(buy.date).getDay()]+(isWeekend(buy.date)?'':'の帰り')+'に買ってきてくれると助かる';
+  var d=redact(t.detail||'').replace(/\s+/g,' ').trim();
+  if(!d||(t.kind==='pay'&&/おつり/.test(d))) return '';   // おつりは本文行に「（おつりなし）」で入れ済み
+  return '　'+d.replace(/[。.]+$/,'');
+}
+// LINE本文（人が書いた文面に寄せる：絵文字・署名なし）
+function composeText(tasks,partnerHead){
+  var L=[];
+  [['partner',partnerHead],['me','わたしの分'],['undecided','まだ未定（相談したい）']].forEach(function(g){
+    var items=tasks.filter(function(t){return t.title&&t.assignee===g[0];});
+    if(!items.length) return;
+    if(L.length) L.push('');
+    L.push(g[1]);
+    items.forEach(function(t){ L.push(taskLine(t)); var n=noteLine(t,g[0]); if(n) L.push(n); });
+    if(g[0]==='partner'){
+      var link=recvLink();
+      if(link){ var tm=ringTimes('partner'); L.push('カレンダーに入れる場合はここから'+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
+    }
+  });
+  return L.join('\n');
+}
 function b64uEnc(str){
   var bytes=new TextEncoder().encode(str), bin='';
   for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
@@ -1123,20 +1148,7 @@ function recvLink(){
 function buildText(){
   if(!result) return '';
   redactState(); plan=buildPlan();
-  var L=['📮おたより【'+(result.title||'プリント')+'／'+(settings.child||'子ども')+'】'];
-  var groups=[['partner','👨'+(settings.partner||'パートナー')+'の分'],['me','👩'+(settings.me||'わたし')+'の分'],['undecided','❓まだ決めてない（相談しよう）']];
-  groups.forEach(function(g){
-    var items=result.tasks.filter(function(t){return t.title&&t.assignee===g[0];});
-    if(!items.length) return;
-    L.push(g[1]);
-    items.forEach(function(t){ L.push(taskLine(t)); var w=ringLine(t); if(w) L.push('　└ '+w); });
-    if(g[0]==='partner'){
-      var link=recvLink();
-      if(link){ var tm=ringTimes('partner'); L.push('📅 '+calLabel()+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
-    }
-  });
-  L.push('📮おたよりバトンで作成');
-  return L.join('\n');
+  return composeText(result.tasks,(settings.partner||'パートナー')+'の分、お願いします');
 }
 function copyText(text){
   if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
@@ -1372,12 +1384,7 @@ function renderBaton(){
 $('btnResend').onclick=function(){
   if(!result||!batonPartner.length) return;
   plan=buildPlan();
-  var L=['📮明日の分、もう一度おねがい（'+(result.title||'プリント')+'）'];
-  batonPartner.forEach(function(t){ L.push(taskLine(t)); var w=ringLine(t); if(w) L.push('　└ '+w); });
-  var link=recvLink();
-  if(link){ var tm=ringTimes('partner'); L.push('📅 '+calLabel()+(tm.length?'（'+tm.join('・')+'にお知らせ）':''),link); }
-  L.push('📮おたよりバトンで作成');
-  shareText(L.join('\n'),function(msg){ toast(msg); });
+  shareText(composeText(batonPartner,'明日の分、もう一度お願いします'),function(msg){ toast(msg); });
 };
 
 /* ===== 受け取りモード（同じHTMLの別表示・決定書 4-5） ===== */
@@ -1425,7 +1432,7 @@ $('recv').addEventListener('click',function(e){
   else if(b.id==='rcvSave') downloadBlob(new Blob([buildICS(recv.items)],{type:'text/calendar;charset=utf-8'}),'otayori-baton.ics');
   else if(b.id==='rcvSwitch'){ recv.mode=recv.mode==='i'?'a':'i'; drawRecv(); }
   else if(b.id==='rcvReply'){
-    shareText('📅カレンダーに入れました（'+recvShown().length+'件）',function(msg){ toast(msg); });
+    shareText('カレンダーに入れました（'+recvShown().length+'件）',function(msg){ toast(msg); });
   }
 });
 $('recv').addEventListener('change',function(e){
